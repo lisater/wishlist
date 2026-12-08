@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Виш-лист Лизы ❄️</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Montserrat:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+	:root {
+	  --bg-top: #9ecbf5;
+	  --bg-mid: #c4e0fa;
+	  --bg-bottom: #e3f0fc;
+      --card-bg: rgba(255, 255, 255, 0.85);
+      --card-border: rgba(255, 255, 255, 0.95);
+      --text-main: #2d4356;
+      --text-muted: #5c768d;
+      --accent: #5ba4e5;
+      --accent-hover: #3d8bd1;
+      --wb-bg: #f3e8ff;
+      --wb-text: #7e22ce;
+      --wb-hover: #e9d5ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 45%, var(--bg-bottom) 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 36px 16px 64px;
+      position: relative;
+      z-index: 10;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    h1 {
+      font-family: 'Marck Script', cursive;
+      font-size: clamp(3rem, 8vw, 4.8rem);
+      font-weight: 400;
+      color: #ffffff;
+      text-shadow: 0 4px 16px rgba(61, 139, 209, 0.45);
+      line-height: 1.05;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-family: 'Marck Script', cursive;
+      font-size: clamp(1.35rem, 3.5vw, 1.9rem);
+      color: #3a6085;
+      margin-bottom: 14px;
+    }
+
+    .header-note {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(8px);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+    }
+
+	/* Сетка карточек (2 колонки на телефоне, 3-4 на ПК) */
+	.wishlist-grid {
+	  display: grid;
+	  grid-template-columns: repeat(2, minmax(0, 1fr));
+	  gap: 14px;
+	}
+
+	@media (min-width: 720px) {
+	  .wishlist-grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 22px;
+	  }
+	}
+
+	@media (min-width: 980px) {
+	  .wishlist-grid {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	  }
+	}
+
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 24px rgba(91, 164, 229, 0.12);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(91, 164, 229, 0.2);
+    }
+
+    .card-img-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #dbeeff;
+      margin-bottom: 10px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+    }
+
+	.card-img-wrap {
+	  width: 100%;
+	  aspect-ratio: 1 / 1;
+	  flex-shrink: 0;
+	  border-radius: 14px;
+	  overflow: hidden;
+	  background: #dbeeff;
+	  margin-bottom: 10px;
+	  position: relative;
+	}
+
+
+    .card-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+      line-height: 1.25;
+    }
+
+    .card-desc {
+      font-size: 0.86rem;
+      line-height: 1.4;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      flex-grow: 1;
+    }
+
+	.card-links {
+	  display: flex;
+	  flex-direction: column;
+	  gap: 6px;
+	  margin-top: auto;
+	}
+
+	.wb-btn, .link-btn {
+	  width: 100%;
+	  justify-content: center;
+	}
+
+
+    .wb-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: var(--wb-bg);
+      color: var(--wb-text);
+      transition: background 0.15s ease;
+    }
+
+    .wb-btn:hover {
+      background: var(--wb-hover);
+    }
+
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      transition: background 0.15s ease;
+    }
+
+    .link-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 48px;
+    }
+
+    footer p {
+      font-family: 'Marck Script', cursive;
+      font-size: 1.8rem;
+      color: #4a759e;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="snow-canvas"></canvas>
+
+  <div class="container">
+    <header>
+      <h1>Виш-лист</h1>
+      <div class="subtitle">Лизы (меня) на день рождения и на любые праздники</div>
+      <div class="header-note">Все артикулы кликабельны :)</div>
+    </header>
+
+    <main class="wishlist-grid" id="wishlist"></main>
+
+    <footer>
+      <p>А так, дарите всё что угодно, любой подарок хорош ♡</p>
+    </footer>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. СПИСОК ПОДАРКОВ
+    // ==========================================
+    const gifts = [
+      {
+        title: "Арома-свечи",
+        desc: "Лучше не с ароматом духов, а с чем-то прикольным: карамель, выпечка, фрукты, шоколад, цветы.",
+        image: "img/candle.jpg",
+        emoji: "🕯️",
+        wb: ["200210650", "832209041", "287140168", "152066588", "230222635", "154519398", "451873172"],
+        customLink: null
+      },
+      {
+        title: "Браслетики",
+        desc: "Желательно на резиночке или цепочке. Размер ± 19",
+        image: "img/braclet.png",
+        emoji: "📿",
+        wb: ["420198677", "1240430986", "722461701", "663637079", "459528820", "705852253", "705852249", "1088636167"],
+        customLink: null
+      },
+
+      {
+        title: "Конструкторы",
+        desc: "Очень хочу!!",
+        image: "img/konstructor.png",
+        emoji: "💍",
+        wb: [ "265167542", "455376500", "236035906", "886322996", "360771226", "360728990", "343862787", "443928611", "302223737", "243848828"],
+        customLink: null
+      },
+      {
+        title: "Настольные игры",
+        desc: "Просто интересные :)",
+        image: "img/games.png",
+        emoji: "📿",
+        wb: ["3235899", "376426636", "149781334", "123029876", "118186065", "552311306", "297465099"],
+        customLink: null
+      },	
+
+	  
+    {
+        title: "Напитки",
+        desc: "Типа 3в1. Кофе, какао, чай и всякое такое.",
+        image: "img/coffee.jpg",
+        emoji: "🕯️",
+        wb: ["541580003", "966976959", "550751168", "215915001", "329753748", "890544445", "981327022", "1160551621"],
+        customLink: null
+      },
+      {
+        title: "Сладости",
+        desc: "Вообще любые, но вот некоторые примеры:",
+        image: "img/sweets.png",
+        emoji: "📿",
+        wb: ["194908130", "42082850", "230100179", "529120594", "458999495", "204520327", "1963639895", "2073545231"],
+        customLink: null
+      },
+
+      {
+        title: "Всякие штуки",
+        desc: "Тут самое-самое разное",
+        image: "img/random.png",
+        emoji: "💍",
+        wb: [ "1237420564", "550856502", "211872176", "1400154458", "1266011307", "783400771", "486114308", "1170417943", "323980938"],
+        customLink: null
+      }
+	  
+	  ,
+
+      {
+        title: "Украшения для комнаты",
+        desc: "✨✨✨",
+        image: "img/room.png",
+        emoji: "💍",
+        wb: [ "229069605", "876183238", "188949192", "2313498330", "1018513345", "222181239", "1475495215"],
+        customLink: null
+      }
+	  
+	 
+    ];
+	
+
+    // ==========================================
+    // 2. ОТРИСОВКА КАРТОЧЕК
+    // ==========================================
+    const grid = document.getElementById('wishlist');
+
+    gifts.forEach(item => {
+      const card = document.createElement('article');
+      card.className = 'card';
+
+      let linksHtml = '';
+      if (item.wb && item.wb.length > 0) {
+        linksHtml += item.wb.map(art =>
+          `<a class="wb-btn" href="https://www.wildberries.ru/catalog/${art}/detail.aspx" target="_blank" rel="noopener">WB: ${art}</a>`
+        ).join('');
+      }
+      if (item.customLink) {
+        linksHtml += `<a class="link-btn" href="${item.customLink.url}" target="_blank" rel="noopener">${item.customLink.label}</a>`;
+      }
+
+      const mediaHtml = item.image
+        ? `<img src="${item.image}" alt="${item.title}" loading="lazy">`
+        : `<span>${item.emoji || '🎁'}</span>`;
+
+      card.innerHTML = `
+        <div class="card-img-wrap">
+          ${mediaHtml}
+        </div>
+        <h2 class="card-title">${item.title}</h2>
+        <p class="card-desc">${item.desc}</p>
+        ${linksHtml ? `<div class="card-links">${linksHtml}</div>` : ''}
+      `;
+
+      grid.appendChild(card);
+    });
+
+    // ==========================================
+    // 3. ПАДАЮЩИЕ СНЕЖИНКИ
+    // ==========================================
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const flakesCount = Math.min(75, Math.floor(width / 15));
+    const flakes = Array.from({ length: flakesCount }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.random() * 3.2 + 1.2,
+      speedY: Math.random() * 0.9 + 0.35,
+      speedX: Math.random() * 0.6 - 0.3,
+      opacity: Math.random() * 0.6 + 0.35
+    }));
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, width, height);
+      flakes.forEach(f => {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+        ctx.fill();
+
+        f.y += f.speedY;
+        f.x += f.speedX + Math.sin(f.y * 0.01) * 0.25;
+
+        if (f.y > height) {
+          f.y = -5;
+          f.x = Math.random() * width;
+        }
+        if (f.x > width) f.x = 0;
+        if (f.x < 0) f.x = width;
+      });
+      requestAnimationFrame(drawSnow);
+    }
+
+    drawSnow();
+  </script>
+</body>
+</html>
