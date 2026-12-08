@@ -128,31 +128,25 @@
       transform: translateY(-4px);
       box-shadow: 0 12px 28px rgba(91, 164, 229, 0.2);
     }
-
-    .card-img-wrap {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      border-radius: 14px;
-      overflow: hidden;
-      background: #dbeeff;
-      margin-bottom: 10px;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2.5rem;
-    }
-
+	
 	.card-img-wrap {
 	  width: 100%;
 	  aspect-ratio: 1 / 1;
 	  flex-shrink: 0;
 	  border-radius: 14px;
 	  overflow: hidden;
-	  background: #dbeeff;
+	  background: #ffffff; /* белый фон сливается с карточками товара WB */
 	  margin-bottom: 10px;
 	  position: relative;
 	}
+	
+	.card-img-wrap img {
+	  width: 100%;
+	  height: 100%;
+	  object-fit: contain; /* вписывает картинку целиком без обрезки */
+	  display: block;
+	}
+
 
 
     .card-title {
@@ -295,7 +289,7 @@
     {
         title: "Напитки",
         desc: "Типа 3в1. Кофе, какао, чай и всякое такое.",
-        image: "img/coffee.jpg",
+        image: "img/coffee.png",
         emoji: "🕯️",
         wb: ["541580003", "966976959", "550751168", "215915001", "329753748", "890544445", "981327022", "1160551621"],
         customLink: null
